@@ -1,0 +1,55 @@
+{
+    "ESP32": {
+        "GPS Neo-6M": {
+            "pins": [
+                {"From (GPS)": "VCC", "To (ESP32)": "3.3V"},
+                {"From (GPS)": "GND", "To (ESP32)": "GND"},
+                {"From (GPS)": "TX", "To (ESP32)": "GPIO 16 (RX2)"},
+                {"From (GPS)": "RX", "To (ESP32)": "GPIO 17 (TX2)"}
+            ],
+            "code": "#include <TinyGPS++.h>\n#define RXD2 16\n#define TXD2 17\nTinyGPSPlus gps;\nHardwareSerial neogps(2);\nvoid setup() {\n  Serial.begin(115200);\n  neogps.begin(9600, SERIAL_8N1, RXD2, TXD2);\n}\nvoid loop() {\n  while (neogps.available() > 0) {\n    if (gps.encode(neogps.read())) {\n      if (gps.location.isValid()) {\n        Serial.print(\"Lat: \"); Serial.println(gps.location.lat(), 6);\n        Serial.print(\"Lng: \"); Serial.println(gps.location.lng(), 6);\n      }\n    }\n  }\n}"
+        },
+        "DHT11 Temperature & Humidity": {
+            "pins": [
+                {"From (DHT11)": "VCC", "To (ESP32)": "3.3V"},
+                {"From (DHT11)": "GND", "To (ESP32)": "GND"},
+                {"From (DHT11)": "DATA", "To (ESP32)": "GPIO 4"}
+            ],
+            "code": "#include \"DHT.h\"\n#define DHTPIN 4\n#define DHTTYPE DHT11\nDHT dht(DHTPIN, DHTTYPE);\nvoid setup() {\n  Serial.begin(115200);\n  dht.begin();\n}\nvoid loop() {\n  delay(2000);\n  float t = dht.readTemperature();\n  float h = dht.readHumidity();\n  if (isnan(t) || isnan(h)) return;\n  Serial.print(\"Temp: \"); Serial.print(t); Serial.println(\" *C\");\n}"
+        }
+    },
+    "Arduino Uno": {
+        "Ultrasonic HC-SR04": {
+            "pins": [
+                {"From (Ultrasonic)": "VCC", "To (Arduino)": "5V"},
+                {"From (Ultrasonic)": "GND", "To (Arduino)": "GND"},
+                {"From (Ultrasonic)": "Trig", "To (Arduino)": "Pin 9"},
+                {"From (Ultrasonic)": "Echo", "To (Arduino)": "Pin 8"}
+            ],
+            "code": "#define TRIG_PIN 9\n#define ECHO_PIN 8\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(TRIG_PIN, OUTPUT);\n  pinMode(ECHO_PIN, INPUT);\n}\nvoid loop() {\n  digitalWrite(TRIG_PIN, LOW); delayMicroseconds(2);\n  digitalWrite(TRIG_PIN, HIGH); delayMicroseconds(10);\n  digitalWrite(TRIG_PIN, LOW);\n  long duration = pulseIn(ECHO_PIN, HIGH);\n  long distance = duration * 0.034 / 2;\n  Serial.print(\"Distance: \"); Serial.println(distance);\n  delay(500);\n}"
+        },
+        "Potentiometer (Variable Resistor)": {
+            "pins": [
+                {"From (Potentiometer)": "VCC (Left Pin)", "To (Arduino)": "5V"},
+                {"From (Potentiometer)": "GND (Right Pin)", "To (Arduino)": "GND"},
+                {"From (Potentiometer)": "Signal (Middle Pin)", "To (Arduino)": "Analog A0"}
+            ],
+            "code": "int potPin = A0;\nint potValue = 0;\nvoid setup() {\n  Serial.begin(9600);\n}\nvoid loop() {\n  potValue = analogRead(potPin);\n  Serial.print(\"Analog Value: \");\n  Serial.println(potValue);\n  delay(100);\n}"
+        },
+        "Piezo Buzzer (Sound Output)": {
+            "pins": [
+                {"From (Buzzer)": "Positive (+) Long Pin", "To (Arduino)": "Digital Pin 8"},
+                {"From (Buzzer)": "Negative (-) Short Pin", "To (Arduino)": "GND"}
+            ],
+            "code": "int buzzerPin = 8;\nvoid setup() {\n  pinMode(buzzerPin, OUTPUT);\n}\nvoid loop() {\n  tone(buzzerPin, 1000);\n  delay(500);\n  noTone(buzzerPin);\n  delay(500);\n}"
+        },
+        "Servo Motor (SG90)": {
+            "pins": [
+                {"From (Servo)": "PWM (Signal / Orange)", "To (Arduino)": "Digital Pin 9"},
+                {"From (Servo)": "VCC (Power / Red)", "To (Arduino)": "5V"},
+                {"From (Servo)": "GND (Ground / Brown)", "To (Arduino)": "GND"}
+            ],
+            "code": "#include <Servo.h>\nServo myServo;\nint potPin = A0;\nint val;\nvoid setup() {\n  myServo.attach(9);\n}\nvoid loop() {\n  val = analogRead(potPin);\n  val = map(val, 0, 1023, 0, 180);\n  myServo.write(val);\n  delay(15);\n}"
+        }
+    }
+}
